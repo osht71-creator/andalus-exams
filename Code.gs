@@ -16,7 +16,7 @@
 const PROPS = PropertiesService.getScriptProperties();
 const HALLS = 23;
 const TEACHER = /^(s[0-9]|c|p[0-2]|done)$/;   // اللي يقدر المعلم يحفظه
-const ADMIN = /^(s[0-9]|c|p[0-2]|done|a|adm)$/;
+const ADMIN = /^(s[0-9]|c|p[0-2]|done|a|adm|m)$/;     // m = القاعة معكوسة
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);

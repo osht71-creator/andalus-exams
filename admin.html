@@ -64,7 +64,7 @@ button.row:hover{background:#e6ebfa}
 {
 /* front = من عند السبورة إلى آخر القاعة. off = كم مكان فاضي قدام. boardLeft = السبورة على يسار الداخل */
 const G=['أول ثانوي','ثاني ثانوي','ثالث ثانوي'],COL=['#1763b8','#c23f43','#6d3a96'];
-const PLACES=["الأول الثانوي موهبة", "الثاني الثانوي موهبة", "الثالث الثانوي موهبة", "الثاني الثانوي (7)", "الثاني الثانوي (6)", "الثالث الثانوي (7)", "الثالث الثانوي (1)", "الثالث الثانوي (2)", "الثالث الثانوي (3)", "الثالث الثانوي (4)", "الثالث الثانوي (5)", "الثالث الثانوي (6)", "الثاني الثانوي (1)", "الثاني الثانوي (2)", "الثاني الثانوي (3)", "الثاني الثانوي (4)", "الثاني الثانوي (5)", "الأول الثانوي (7)", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي"];
+const PLACES=["الأول الثانوي موهبة", "الثاني الثانوي موهبة", "الثالث الثانوي موهبة", "الثاني الثانوي (7)", "الثاني الثانوي (6)", "الثالث الثانوي (7)", "الثالث الثانوي (1)", "الثالث الثانوي (2)", "الثالث الثانوي (3)", "الثالث الثانوي (4)", "الثالث الثانوي (5)", "الثالث الثانوي (6)", "الثاني الثانوي (1)", "الثاني الثانوي (2)", "الثاني الثانوي (3)", "الثاني الثانوي (4)", "الثاني الثانوي (5)", "الأول الثانوي (7)", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي", "بهو الصف الأول الثانوي"],TOT=[24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 23, 25, 25, 23, 23, 30, 30, 30, 30, 30];
 /* رابط سكربت قوقل (Code.gs). فاضي = وضع التجربة، والتقدم يبقى في نفس الجهاز */
 const API='';
 const ADMIN=document.documentElement.dataset.mode=='admin';
@@ -117,12 +117,12 @@ const label=(h,s)=>s.adm?'تم، واعتمدته الإدارة':s.done?'تم �
 const where=(h,i)=>i==0?'عند الشباك':i==h.rows.length-1?'عند الباب':'';
 /* ---------- الشاشات ---------- */
 const steps=k=>`<ol class="steps">${['لصق الأسماء','التشيك','أوراق الباب'].map((t,i)=>`<li class="${i<k?'dn':i==k?'on':''}">${t}</li>`).join('')}</ol>`;
-const krk=(h,s,pick)=>`<div class="room ${h.boardLeft?'':'mir'}"><div class="win">الشباك</div><div class="brd">السبورة</div><div>${h.rows.map((r,i)=>{
+const krk=(h,s,pick)=>`<div class="room ${h.bl?'':'mir'}"><div class="win">الشباك</div><div class="brd">السبورة</div><div>${h.rows.map((r,i)=>{
   const full=s.r[i]>=r.s.length,cells=Array(7).fill('<span></span>');
-  r.s.forEach((x,j)=>{cells[r.off+j]=`<span class="seat g${x[1]} ${j<s.r[i]?'st':''}"><span class="s">${esc(x[0].split(' ')[0])}</span><span class="f">${esc(x[0])}</span></span>`});
+  r.s.forEach((x,j)=>{cells[r.off+j]=`<span class="seat g${x[1]} ${j<s.r[i]?'st':''}"><span class="s">${esc(x[0].split(' ')[0].replace(/^عبدال/,'عبد ال'))}</span><span class="f">${esc(x[0])}</span></span>`});
   const t=pick?'button':'div';return`<${t} class="row ${full?'full':''}" ${pick?`type="button" data-row="${i}" aria-label="الصف ${ORD[i]} ${where(h,i)}، ${s.r[i]} من ${r.s.length}"`:''}>${cells.join('')}<span class="pick">${full?'✓':i+1}</span></${t}>`}).join('')}</div><div class="door">الباب<br>أنت هنا</div></div>
   <div class="key">${G.map((g,i)=>`<span style="--c:${COL[i]}">${g}</span>`).join('')}</div>`;
-function home(){app.innerHTML=`<h1>اختر قاعتك</h1><p class="mut">اضغط على القاعة اللي بتجهزها.</p><div class="halls">${HALLS.map(h=>{const s=h.rows&&get(h);return`<button type="button" class="hall ${s&&s.done?'d':''}" ${h.rows?`data-hall="${h.id}"`:'disabled'}><i>${h.n}</i><span><b>${h.p}</b><small>${h.rows?h.tot+' طالبًا':'لم تُرسم بعد'}</small></span><em>${s?label(h,s):''}</em></button>`}).join('')}</div>`}
+function home(){app.innerHTML=`<h1>اختر قاعتك</h1><p class="mut">اضغط على القاعة اللي بتجهزها.</p><div class="halls">${HALLS.map(h=>{const s=h.rows&&get(h);return`<button type="button" class="hall ${s&&s.done?'d':''}" ${h.rows?`data-hall="${h.id}"`:'disabled'}><i>${h.n}</i><span><b>${h.p}</b><small>${TOT[h.n-1]} طالبًا${h.rows?'':'، تنتظر رسم البهو'}</small></span><em>${s?label(h,s):''}</em></button>`}).join('')}</div>`}
 function hall(h){const s=get(h),k=stage(h,s);
   const top=`<h1>${h.p}</h1><p class="mut">اللجنة ${h.n}، ${h.tot} طالبًا</p>`;
   if(k==3){app.innerHTML=top+`<div class="fin"><strong>تم تنفيذ جميع المطلوب</strong><p>${s.adm?'واعتمدت الإدارة القاعة بعد التشيك.':'الأسماء والتشيك وأوراق الباب مكتملة.'}</p></div>${krk(h,s)}`;return}
@@ -146,13 +146,13 @@ const tm=t=>new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{weekday:'lo
 function admin(){const L=HALLS.filter(h=>h.rows),st=L.map(h=>[h,get(h)]);
   app.innerHTML=`<h1>متابعة الإدارة</h1><div class="sum"><div><b>${st.filter(([,s])=>s.done).length}</b>تم تنفيذها</div><div><b>${st.filter(([h,s])=>!s.done&&sum(s.r)).length}</b>تحت التنفيذ</div><div><b>${st.filter(([,s])=>!sum(s.r)).length}</b>لم تبدأ</div></div>
   ${st.map(([h,s])=>`<section class="adm ${s.done?'d':''}"><div class="t"><b>${h.n}. ${h.p}</b><span>${label(h,s)}</span></div>${s.done?`<p class="mut">اكتملت ${tm(s.done)}${s.adm?'، واعتُمدت '+tm(s.adm):''}</p><div class="act"><button type="button" class="ghost p" data-re="${h.id}">${s.a&&!s.adm?'أكمل التشيك':'إعادة التشيك'}</button>${s.adm?'':`<button type="button" class="ghost" data-app="${h.id}">اعتماد بدون تشيك</button>`}</div>`:''}
-  ${sum(s.r)?askId==h.id?`<div class="ask"><b>يرجع تجهيز القاعة من الصفر، وينمسح كل التقدم.</b><div class="act"><button type="button" class="ghost" data-rst="${h.id}">نعم، ابدأ من جديد</button><button type="button" class="ghost" data-noask>إلغاء</button></div></div>`:`<div class="act"><button type="button" class="ghost" data-ask="${h.id}">إعادة فتح القاعة</button></div>`:''}</section>`).join('')}
-  <p class="mut" style="margin-top:16px">${HALLS.length-L.length} قاعة تنتظر رسم الكروكي، وتظهر هنا بعد إضافتها.</p>`}
+  ${sum(s.r)?askId==h.id?`<div class="ask"><b>يرجع تجهيز القاعة من الصفر، وينمسح كل التقدم.</b><div class="act"><button type="button" class="ghost" data-rst="${h.id}">نعم، ابدأ من جديد</button><button type="button" class="ghost" data-noask>إلغاء</button></div></div>`:`<div class="act"><button type="button" class="ghost" data-ask="${h.id}">إعادة فتح القاعة</button></div>`:''}<div class="act"><button type="button" class="ghost" data-mir="${h.id}">السبورة على ${h.bl?'يسار':'يمين'} الداخل، اعكسها</button></div></section>`).join('')}
+  <p class="mut" style="margin-top:16px">${HALLS.length-L.length} لجان في البهو تنتظر الرسم، وتظهر هنا بعد إضافتها.</p>`}
 function login(){if(document.getElementById('pw'))return;app.innerHTML=`<h1>دخول الإدارة</h1><p class="mut">أول كلمة مرور تكتبها هنا تصير هي كلمة مرور الإدارة (4 أحرف فأكثر).</p><form id="lf"><label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"><p id="le" role="alert"></p><button class="big">دخول</button></form>`;
   document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('pw').value,le=document.getElementById('le'),b=e.target.querySelector('button');if(v.length<4){le.textContent='كلمة المرور 4 أحرف فأكثر.';return}
     b.disabled=true;b.textContent='لحظة…';try{const r=await call({action:'check',key:v});if(r.ok){pw=v;mem.set('pw',v);S=r.halls;go('admin');return}le.textContent='كلمة المرور غير صحيحة.'}catch(x){le.textContent='تعذر الاتصال، حاول مرة ثانية.'}b.disabled=false;b.textContent='دخول'}}
 const UP={hall:'home',stick:'hall',check:'hall',acheck:'admin'};
-function render(){if(view=='wait')return;const h=HALLS.find(x=>x.id==hid);
+function render(){if(view=='wait')return;HALLS.forEach(h=>h.bl=h.boardLeft!==!!({...S[h.id],...pend[h.id]}).m);const h=HALLS.find(x=>x.id==hid);
   if(view=='check'&&stage(h,get(h))!=1)view='hall';
   if(view=='stick'&&get(h).done)view='hall';
   if(!['check','acheck','stick'].includes(view)&&scene){scene.stop();scene=null}
@@ -173,6 +173,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
   else if('cback'in d)save(h,view=='acheck'?{a:Math.max(0,s.a-1)}:{c:Math.max(0,s.c-1)});
   else if('pap'in d){const p=[...s.p];p[d.pap]=!p[d.pap];const q={['p'+d.pap]:p[d.pap]};if(p.every(Boolean))q.done=Date.now();save(h,q);if(q.done)scrollTo(0,0)}
   else if(d.re){const t=HALLS.find(x=>x.id==d.re),q=get(t);if(q.adm){hid=t.id;save(t,{a:0,adm:0})}go('acheck',d.re)}
+  else if(d.mir)save(HALLS.find(x=>x.id==d.mir),{m:!({...S[d.mir],...pend[d.mir]}).m});
   else if(d.app)save(HALLS.find(x=>x.id==d.app),{adm:Date.now()});
   else if(d.ask){askId=d.ask;render()}else if('noask'in d){askId=null;render()}
   else if(d.rst){const t=HALLS.find(x=>x.id==d.rst),q={c:0,a:0,p0:false,p1:false,p2:false,done:0,adm:0};t.rows.forEach((_,i)=>q['s'+i]=0);askId=null;save(t,q)}
@@ -183,7 +184,7 @@ const loadLib=()=>lib||(lib=new Promise((r,j)=>{const s=document.createElement('
 function build(h,box){let cur=null,api=null,dead=false;
   const handle={go(s){cur=s;api?.(s)},stop(){dead=true;handle.free?.()}};
   loadLib().then(()=>document.fonts?.load('800 60px Tajawal','أ').catch(()=>{})).then(()=>{if(dead)return;
-    const T=THREE,m=h.boardLeft?1:-1,DX=1.55,DZ=1.9,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;box.append(R.domElement);
+    const T=THREE,m=h.bl?1:-1,DX=1.55,DZ=1.9,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;box.append(R.domElement);
     const nR=h.rows.length,slots=Math.max(...h.rows.map(r=>r.off+r.s.length)),W=.45+(slots-1)*DX+1.45,HH=3.1,zW=-1.05,zD=(nR-1)*DZ+1.05,zc=(zW+zD)/2,LZ=zD-zW,X=x=>m*(x-W/2);
     const sc=new T.Scene();sc.background=new T.Color('#ece7df');const cam=new T.PerspectiveCamera(52,1,.05,60);
     sc.add(new T.HemisphereLight('#ffffff','#e6dccb',.86));const sun=new T.DirectionalLight('#fff6e4',.3);sun.position.set(m*1.5,6.5,zW-4);sun.target.position.set(0,0,zc);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=4;sun.shadow.bias=-.0015;Object.assign(sun.shadow.camera,{left:-8,right:8,top:7,bottom:-7,near:.5,far:22});sc.add(sun,sun.target);
