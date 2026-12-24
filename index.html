@@ -22,15 +22,19 @@ header img{height:58px;background:#fff;border-radius:10px;padding:5px 7px;displa
 
 #net{background:#fff1d6;color:#6b4300;text-align:center;padding:8px 16px;font-size:15px}
 </style>
-<div id="splash"><img src="logo.png" alt="مدارس الأندلس الأهلية"></div>
+<div id="bg"></div><div id="splash"><img src="logo.png" alt="مدارس الأندلس الأهلية"></div>
 <header><div><button id="bk" type="button" aria-label="رجوع" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><img alt="مدارس الأندلس الأهلية" src="logo.png"><div class="tx"><b>تجهيز لجان الاختبار</b><span>الفصل الدراسي الأول 1448 هـ</span></div></div></header>
 <div id="net" role="status" hidden></div>
 <style>
-.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 28px;margin-top:14px}
-.hall{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);text-align:start;width:100%}
-.hall i{font-style:normal;font-weight:800;font-size:24px;width:48px;height:48px;border-radius:12px;background:#e6ebfa;color:var(--navy);display:grid;place-items:center;padding-top:3px}
-.hall b{display:block;line-height:1.3}.hall small{font-size:14px;color:var(--mut)}.hall em{font-style:normal;font-weight:700;color:var(--navy)}
-.hall:disabled{cursor:default}.hall:disabled i{background:#f0f1f5;color:#7c8299}.hall:disabled b{color:#5a6180;font-weight:500}.hall.d i{background:var(--ok);color:#fff}.hall.d em{color:var(--ok)}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:16px}
+#bg{position:fixed;inset:0;z-index:-1;display:none;background:radial-gradient(46vmax 40vmax at 100% 12%,#7fc9ee 0,#7fc9ee00 70%),radial-gradient(42vmax 38vmax at -5% 34%,#f0a08f 0,#f0a08f00 70%),radial-gradient(48vmax 42vmax at 95% 68%,#b79be0 0,#b79be000 70%),radial-gradient(46vmax 40vmax at 5% 100%,#6aa5e6 0,#6aa5e600 70%),#eef2fb}.home #bg{display:block}
+.hall{position:relative;aspect-ratio:1;min-height:min-content;display:flex;flex-direction:column;text-align:start;padding:13px 13px 12px;border-radius:26px;color:var(--ink);background:linear-gradient(150deg,#ffffffc9,#ffffff70 55%,#ffffff96);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid #ffffffd9;box-shadow:0 10px 26px #17296b26,inset 0 1.5px 1px #fff,inset 0 -8px 18px #ffffff66;transition:transform .15s}
+.hall:active{transform:scale(.97)}.hall h2{font-size:23px;line-height:1.15;color:var(--navy);font-weight:800}.hall .nm{font-weight:500;font-size:15px;line-height:1.3}
+.hall .tc{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.35;font-weight:700;padding:4px 0}.hall .tc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hall .tc .no{font-weight:400;color:#4d5574}
+.hall .cn{display:flex;gap:4px;margin:0}.hall .cn b{flex:1;text-align:center;background:#ffffffb8;padding:2px 2px 0;white-space:nowrap}
+.hall em{font-style:normal;font-size:14px;font-weight:700;color:var(--navy);margin-top:6px;line-height:1.3}.hall.d{background:linear-gradient(150deg,#c9f2e0d9,#8fdcbd8c 55%,#c9f2e0b3)}.hall.d em{color:#0a5b40}
+@media(min-width:700px){.halls{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.tl{font-weight:700;margin-top:2px}.ed{display:grid;gap:10px;margin-top:10px;background:#eef1fb;border-radius:14px;padding:14px;max-width:460px}.ed label{font-weight:500;font-size:15px}.ed input{display:block;width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:46px;background:#fff;color:var(--ink)}.ed .act{margin:0!important}
 h1{font-size:clamp(28px,6vw,38px);line-height:1.15;font-weight:800}h2{font-size:23px;line-height:1.3}
 .steps{display:flex;gap:8px;margin:14px 0 18px;list-style:none;padding:0}.steps li{flex:1;border-top:6px solid var(--line);padding-top:6px;font-size:15px;color:var(--mut)}.steps .on{border-color:var(--navy);color:var(--ink);font-weight:700}.steps .dn{border-color:var(--ok);color:var(--ok)}
 /* الكروكي */
@@ -109,7 +113,7 @@ async function poll(){const v=ver;try{const r=await call();if(r.ok&&v==ver){cons
   setTimeout(function w(){document.hidden?setTimeout(w,2000):poll()},ready?ADMIN?10000:20000:4000)}
 async function unlock(){const m=location.hash.match(/^#k=([\w-]{22})/);if(m){mem.set('k',m[1]);history.replaceState(null,'',location.pathname)}
   const k=m?m[1]:mem.get('k');if(!k)throw 0;const u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-  const d=u((await(await fetch('data.txt?t='+Date.now())).text()).trim()),key=await crypto.subtle.importKey('raw',u(k),'AES-GCM',false,['decrypt']);
+  const d=u((await(await fetch('data.txt?t='+Date.now())).text()).trim()),key=await crypto.subtle.importKey('raw',u(k),'AES-GCM',false,['encrypt','decrypt']);CK=key;
   setHalls(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12)))))}
 async function start(){
   try{await unlock()}catch(e){app.innerHTML='<h1>الرابط غير مكتمل</h1><p class="mut">افتح الرابط كاملًا مثل ما وصلك من الإدارة، أو تأكد من الاتصال ثم أعد فتحه.</p>';off();return}
@@ -129,9 +133,15 @@ const krk=(h,s,pick)=>h.b?krkB(h,s,pick):`<div class="room ${h.bl?'':'mir'}"><di
   const full=s.r[i]>=r.s.length,cells=Array(7).fill('<span></span>');
   r.s.forEach((x,j)=>{cells[r.off+j]=`<span class="seat g${x[1]} ${j<s.r[i]?'st':''}"><span class="s">${esc(x[0].split(' ')[0].replace(/^عبدال/,'عبد ال'))}</span><span class="f">${esc(x[0])}</span></span>`});
   const t=pick?'button':'div';return`<${t} class="row ${full?'full':''}" ${pick?`type="button" data-row="${i}" aria-label="الصف ${ORD[i]} ${where(h,i)}، ${s.r[i]} من ${r.s.length}"`:''}>${cells.join('')}<span class="pick">${full?'✓':i+1}</span></${t}>`}).join('')}</div><div class="door">الباب<br>أنت هنا</div></div>`;
-function home(){app.innerHTML=`<h1>اختر قاعتك</h1><p class="mut">اضغط على القاعة اللي بتجهزها.</p><div class="halls">${HALLS.map(h=>{const s=h.rows&&get(h);return`<button type="button" class="hall ${s&&s.done?'d':''}" ${h.rows?`data-hall="${h.id}"`:'disabled'}><i>${h.n}</i><span><b>${h.p}</b><small>${brief(h)}</small></span><em>${s?label(h,s):''}</em></button>`}).join('')}</div>`}
+/* أسماء المعلمين: تنحفظ مشفّرة بنفس مفتاح الرابط */
+let CK=null,edId=null;const TN={};
+const b64=u=>btoa(String.fromCharCode(...u)),raw=id=>({...S[id],...pend[id]}).t||'',tch=h=>TN[h.id]&&TN[h.id].c===raw(h.id)?TN[h.id].n:raw(h.id)&&TN[h.id]?TN[h.id].n:[];
+async function seal(n){if(!n.length)return'';const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},CK,new TextEncoder().encode(JSON.stringify(n))));return b64(new Uint8Array([...iv,...c]))}
+function openNames(){HALLS.forEach(h=>{const c=raw(h.id);if((TN[h.id]?.c||'')===c)return;if(!c){delete TN[h.id];return}const old=TN[h.id]?.n||[];TN[h.id]={c,n:old};
+  (async()=>{let n=[];try{const d=Uint8Array.from(atob(c),x=>x.charCodeAt(0));n=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},CK,d.slice(12))));n=Array.isArray(n)?n.map(String).slice(0,3):[]}catch(e){}if(TN[h.id]?.c===c){TN[h.id].n=n;if(n.join()!=old.join())render()}})()})}
+function home(){app.innerHTML=`<h1>اختر لجنتك</h1><div class="halls">${HALLS.map(h=>{const s=get(h),t=tch(h);return`<button type="button" class="hall ${s.done?'d':''}" data-hall="${h.id}"><h2>اللجنة ${h.n}</h2><span class="nm">${h.p}</span><span class="tc">${t.length?t.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="no">لم يُحدد معلم</span>'}</span><span class="cn">${CNT[h.n-1].map((c,i)=>`<b class="g${i}">${c} ${NG[i]}</b>`).join('')}</span><em>${label(h,s)}</em></button>`}).join('')}</div>`}
 function hall(h){const s=get(h),k=stage(h,s);
-  const top=`<h1>${h.p}</h1><p class="mut">اللجنة ${h.n}، ${h.tot} طالبًا</p>${chips(h)}`;
+  const top=`<h1>اللجنة ${h.n}</h1><p>${h.p}، ${h.tot} طالبًا</p>${tch(h).length?`<p class="tl">${tch(h).length>1?'المعلمون':'المعلم'}: ${tch(h).map(esc).join('، ')}</p>`:''}${chips(h)}`;
   if(k==3){app.innerHTML=top+`<div class="fin"><strong>تم تنفيذ جميع المطلوب</strong><p>${s.adm?'واعتمدت الإدارة القاعة بعد التشيك.':'الأسماء والتشيك وأوراق الباب مكتملة.'}</p></div>${krk(h,s)}`;return}
   if(k==2){app.innerHTML=top+steps(2,h)+`<h2>${h.b?'ثلاث أوراق للجنة':'ثلاث أوراق على الباب من الخارج'}</h2>${PAPERS.map((p,i)=>`<div class="pap"><div><b>${p[0]}</b><p>${h.b&&!i?'ضعه في المظروف الخارجي للجنة':p[1]}</p></div><button type="button" class="${s.p[i]?'dn':''}" data-pap="${i}">${s.p[i]?'✓ تم':'تم'}</button></div>`).join('')}`;return}
   if(k==1){app.innerHTML=top+steps(1,h)+`<h2>اكتمل لصق ${h.tot} اسمًا</h2><p>الآن مر على كل طالب بالترتيب وتأكد أن ملصقه في مكانه.</p><button type="button" class="big" data-go="check" style="margin-top:14px">${s.c?'أكمل التشيك':'ابدأ التشيك'}</button>${krk(h,s,s.c==0)}`;return}
@@ -146,19 +156,19 @@ function stick(h){const s=get(h),r=h.rows[ri],n=s.r[ri],x=r.s[n],m=r.s.length;sh
   b.classList.toggle('ok',!x);document.getElementById('cb').style.width=n/m*100+'%';document.getElementById('cu').style.visibility=n&&!s.c?'visible':'hidden';
   scene.go({cur:x?h.all.findIndex(q=>q.ri==ri&&q.si==n):-1,row:ri,stuck:q=>q.si<s.r[q.ri],ok:()=>false})}
 function check(h,adm){const s=get(h),n=Math.min(adm?s.a:s.c,h.tot-1),x=h.all[n];shell(h,h.id+(adm?'a':'c'),'data-cok','data-cback');
-  put({ct:(adm?'تشيك الإدارة: ':'التشيك: ')+h.p,cw:`${U(h)} ${ORD[x.ri]}، الطاولة ${x.si+1}، (${n+1} من ${h.tot})`,cn:x.n,cg:G[x.g],did:'في مكانه، تم'});
+  put({ct:(adm?'تشيك الإدارة: ':'التشيك: ')+'اللجنة '+h.n,cw:`${U(h)} ${ORD[x.ri]}، الطاولة ${x.si+1}، (${n+1} من ${h.tot})`,cn:x.n,cg:G[x.g],did:'في مكانه، تم'});
   document.getElementById('did').classList.add('ok');document.getElementById('cb').style.width=n/h.tot*100+'%';document.getElementById('cu').style.visibility=n?'visible':'hidden';
   scene.go({cur:n,row:x.ri,stuck:()=>true,ok:i=>i<n})}
 const tm=t=>new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',hour:'numeric',minute:'2-digit'});
 function admin(){const L=HALLS.filter(h=>h.rows),st=L.map(h=>[h,get(h)]);
   app.innerHTML=`<h1>متابعة الإدارة</h1><div class="sum"><div><b>${st.filter(([,s])=>s.done).length}</b>تم تنفيذها</div><div><b>${st.filter(([h,s])=>!s.done&&sum(s.r)).length}</b>تحت التنفيذ</div><div><b>${st.filter(([,s])=>!sum(s.r)).length}</b>لم تبدأ</div></div>
-  ${st.map(([h,s])=>`<section class="adm ${s.done?'d':''}"><div class="t"><b>${h.n}. ${h.p}</b><span>${label(h,s)}</span></div><p class="mut bf">${brief(h)}</p>${s.done?`<p class="mut">اكتملت ${tm(s.done)}${s.adm?'، واعتُمدت '+tm(s.adm):''}</p><div class="act"><button type="button" class="ghost p" data-re="${h.id}">${s.a&&!s.adm?'أكمل التشيك':'إعادة التشيك'}</button>${s.adm?'':`<button type="button" class="ghost" data-app="${h.id}">اعتماد بدون تشيك</button>`}</div>`:''}
-  ${sum(s.r)?askId==h.id?`<div class="ask"><b>يرجع تجهيز القاعة من الصفر، وينمسح كل التقدم.</b><div class="act"><button type="button" class="ghost" data-rst="${h.id}">نعم، ابدأ من جديد</button><button type="button" class="ghost" data-noask>إلغاء</button></div></div>`:`<div class="act"><button type="button" class="ghost" data-ask="${h.id}">إعادة فتح القاعة</button></div>`:''}${h.b?'':`<div class="act"><button type="button" class="ghost" data-mir="${h.id}">الشكل: ${h.bl?'طبيعي. خله عكس':'عكس. خله طبيعي'}</button></div>`}</section>`).join('')}`}
+  ${st.map(([h,s])=>`<section class="adm ${s.done?'d':''}"><div class="t"><b>اللجنة ${h.n}: ${h.p}</b><span>${label(h,s)}</span></div><p class="mut bf">${brief(h)}</p>${edId==h.id?`<form class="ed" data-ed="${h.id}">${[0,1,2].map(i=>`<label>معلم ${i+1}${i?' (اختياري)':''}<input id="t${i}" list="tls" maxlength="60" autocomplete="off" value="${esc(tch(h)[i]||'')}"></label>`).join('')}<div class="act"><button class="ghost p">حفظ</button><button type="button" class="ghost" data-noed>إلغاء</button></div></form>`:`<div class="act"><button type="button" class="ghost" data-te="${h.id}">${tch(h).length?'المكلف: '+tch(h).map(esc).join('، '):'أضف المعلم المكلف'}</button></div>`}${s.done?`<p class="mut">اكتملت ${tm(s.done)}${s.adm?'، واعتُمدت '+tm(s.adm):''}</p><div class="act"><button type="button" class="ghost p" data-re="${h.id}">${s.a&&!s.adm?'أكمل التشيك':'إعادة التشيك'}</button>${s.adm?'':`<button type="button" class="ghost" data-app="${h.id}">اعتماد بدون تشيك</button>`}</div>`:''}
+  ${sum(s.r)?askId==h.id?`<div class="ask"><b>يرجع تجهيز القاعة من الصفر، وينمسح كل التقدم.</b><div class="act"><button type="button" class="ghost" data-rst="${h.id}">نعم، ابدأ من جديد</button><button type="button" class="ghost" data-noask>إلغاء</button></div></div>`:`<div class="act"><button type="button" class="ghost" data-ask="${h.id}">إعادة فتح القاعة</button></div>`:''}${h.b?'':`<div class="act"><button type="button" class="ghost" data-mir="${h.id}">الشكل: ${h.bl?'طبيعي. خله عكس':'عكس. خله طبيعي'}</button></div>`}</section>`).join('')}<datalist id="tls">${[...new Set(HALLS.flatMap(tch))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
 function login(){if(document.getElementById('pw'))return;app.innerHTML=`<h1>دخول الإدارة</h1><p class="mut">أول كلمة مرور تكتبها هنا تصير هي كلمة مرور الإدارة (4 أحرف فأكثر).</p><form id="lf"><label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"><p id="le" role="alert"></p><button class="big">دخول</button></form>`;
   document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('pw').value,le=document.getElementById('le'),b=e.target.querySelector('button');if(v.length<4){le.textContent='كلمة المرور 4 أحرف فأكثر.';return}
     b.disabled=true;b.textContent='لحظة…';try{const r=await call({action:'check',key:v});if(r.ok){pw=v;mem.set('pw',v);S=r.halls;go('admin');return}le.textContent='كلمة المرور غير صحيحة.'}catch(x){le.textContent='تعذر الاتصال، حاول مرة ثانية.'}b.disabled=false;b.textContent='دخول'}}
 const UP={hall:'home',stick:'hall',check:'hall',acheck:'admin'};
-function render(){if(view=='wait')return;HALLS.forEach(h=>h.bl=h.boardLeft!==!!({...S[h.id],...pend[h.id]}).m);const h=HALLS.find(x=>x.id==hid);
+function render(){if(view=='wait')return;openNames();if(edId&&view=='admin'&&document.querySelector(`[data-ed="${edId}"]`))return;document.body.className=view=='home'?'home':'';HALLS.forEach(h=>h.bl=h.boardLeft!==!!({...S[h.id],...pend[h.id]}).m);const h=HALLS.find(x=>x.id==hid);
   if(view=='check'&&stage(h,get(h))!=1)view='hall';
   if(view=='stick'&&get(h).done)view='hall';
   if(!['check','acheck','stick'].includes(view)&&scene){scene.stop();scene=null}
@@ -166,10 +176,11 @@ function render(){if(view=='wait')return;HALLS.forEach(h=>h.bl=h.boardLeft!==!!(
   const f=document.activeElement?.id;
   ({home,hall:()=>hall(h),stick:()=>stick(h),check:()=>check(h),acheck:()=>check(h,true),admin,login})[view]();
   if(f=='did')document.getElementById('did')?.focus({preventScroll:true})}
-const go=(v,id,back)=>{if(ADMIN&&API&&!pw)v='login';view=v;if(id)hid=id;askId=null;if(!back)history.pushState({v,hid,ri},'');render();scrollTo(0,0)};
+const go=(v,id,back)=>{if(ADMIN&&API&&!pw)v='login';view=v;if(id)hid=id;askId=edId=null;if(!back)history.pushState({v,hid,ri},'');render();scrollTo(0,0)};
 const route=()=>{const v=ADMIN?'admin':'home';history.replaceState({v},'');go(v,null,true)};
 bk.onclick=()=>go(UP[view]);
 addEventListener('popstate',e=>{const s=e.state;if(!s||view=='wait')return;if(s.ri!=null)ri=s.ri;go(s.v=='login'&&pw?'admin':s.v,s.hid,true)});
+app.addEventListener('submit',async e=>{const f=e.target.closest('[data-ed]');if(!f)return;e.preventDefault();const id=f.dataset.ed,n=[0,1,2].map(i=>document.getElementById('t'+i).value.trim().replace(/\s+/g,' ')).filter(Boolean),c=await seal(n);TN[id]={c,n};edId=null;f.remove();save(HALLS.find(x=>x.id==id),{t:c})});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,h=HALLS.find(x=>x.id==hid),s=h&&get(h);
   if(d.hall)go('hall',d.hall);else if(d.go)go(d.go);
   else if('row'in d){ri=+d.row;go('stick')}
@@ -181,6 +192,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
   else if(d.re){const t=HALLS.find(x=>x.id==d.re),q=get(t);if(q.adm){hid=t.id;save(t,{a:0,adm:0})}go('acheck',d.re)}
   else if(d.mir)save(HALLS.find(x=>x.id==d.mir),{m:!({...S[d.mir],...pend[d.mir]}).m});
   else if(d.app)save(HALLS.find(x=>x.id==d.app),{adm:Date.now()});
+  else if(d.te){edId=d.te;admin();document.getElementById('t0').focus()}
+  else if('noed'in d){edId=null;b.closest('form').remove();render()}
   else if(d.ask){askId=d.ask;render()}else if('noask'in d){askId=null;render()}
   else if(d.rst){const t=HALLS.find(x=>x.id==d.rst),q={c:0,a:0,p0:false,p1:false,p2:false,done:0,adm:0};t.rows.forEach((_,i)=>q['s'+i]=0);askId=null;save(t,q)}
 });

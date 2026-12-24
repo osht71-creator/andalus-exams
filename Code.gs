@@ -10,7 +10,7 @@
  * 4) انسخ رابط الـ Web app وأرسله (يتحط في index.html و admin.html)
  *
  * - كلمة مرور الإدارة: أول كلمة تكتبها في admin.html (٤ أحرف فأكثر) تصير هي كلمة المرور.
- * - السكربت يحفظ أرقام التقدم فقط، وما فيه أسماء طلاب.
+ * - السكربت يحفظ أرقام التقدم فقط، وأسماء المعلمين المكلفين فيه مشفّرة، وما فيه أسماء طلاب.
  */
 
 const PROPS = PropertiesService.getScriptProperties();
@@ -65,6 +65,7 @@ function doPost(e) {
     const patch = d.patch || {}, allow = admin ? ADMIN : TEACHER;
     for (const k in patch) {
       const v = patch[k];
+      if (k === 't' && admin && typeof v === 'string' && v.length <= 1500 && /^[A-Za-z0-9+\/=]*$/.test(v)) { cur.t = v; continue; }  // المعلمون، مشفّر
       if (!allow.test(k) || !(typeof v === 'boolean' || (typeof v === 'number' && isFinite(v) && v >= 0))) return json_({ ok: false, error: 'data' });
       cur[k] = v;
     }
