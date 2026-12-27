@@ -166,7 +166,6 @@ function build(h,box){let cur=null,api=null,dead=false;
     const u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),d=u((await(await fetch('students.txt?t='+Date.now())).text()).trim()),key=await crypto.subtle.importKey('raw',u(k),'AES-GCM',false,['decrypt']),L=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))));
     H=Object.keys(L).map(i=>({id:i,n:+i.slice(1),bl:!!L[i].boardLeft,...L[i]}));
     H.forEach(h=>{h.all=[];h.rows.forEach((r,ri)=>r.s.forEach((s,si)=>{h.all.push({n:s[0],g:s[1],ri,si});const w=norm(s[0]).split(' ');ALL.push({i:ALL.length,n:s[0],g:s[1],c:s[2],h,ri,si,w,k:w.join('')})}))});
-    if(API)fetch(API).then(r=>r.json()).then(r=>H.forEach(h=>{if(!h.b&&r.halls?.[h.id]?.m)h.bl=!h.boardLeft})).catch(()=>{});
     history.replaceState({},'');$('find').hidden=false;list()
   }catch(e){$('find').hidden=false;$('find').innerHTML='<h1>الرابط غير مكتمل</h1><p class="mut">افتح الرابط كاملًا مثل ما وصلك من المدرسة، أو تأكد من الاتصال ثم أعد فتحه.</p>'}off()})();
 }
