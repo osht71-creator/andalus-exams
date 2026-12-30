@@ -32,7 +32,7 @@ header img{height:58px;background:#fff;border-radius:10px;padding:5px 7px;displa
 .hall:active{transform:scale(.97)}.hall h2{font-size:23px;line-height:1.15;color:var(--navy);font-weight:800}.hall .nm{font-weight:500;font-size:15px;line-height:1.3}
 .hall .tc{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.35;font-weight:700;padding:4px 0}.hall .tc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hall .tc .no{font-weight:400;color:#4d5574}
 .hall .cn{display:flex;gap:4px;margin:0}.hall .cn b{flex:1;text-align:center;background:#ffffffb8;padding:2px 2px 0;white-space:nowrap}
-.hall em{font-style:normal;font-size:14px;font-weight:700;color:var(--navy);margin-top:6px;line-height:1.3}.hall.d{background:linear-gradient(150deg,#c9f2e0d9,#8fdcbd8c 55%,#c9f2e0b3)}.hall.d em{color:#0a5b40}
+.hall em{font-style:normal;font-size:14px;font-weight:700;color:var(--navy);margin-top:6px;line-height:1.3}.hall.d{background:linear-gradient(150deg,#c9f2e0d9,#8fdcbd8c 55%,#c9f2e0b3)}.hall.d em{color:#0a5b40}.hall.f{background:linear-gradient(150deg,#15875f,#0d6b4a);border-color:#0d6b4a}.hall.f h2,.hall.f .nm,.hall.f .tc,.hall.f .tc .no,.hall.f em{color:#fff}.hall.f .cn b{background:#fff}
 @media(min-width:700px){.halls{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 .tl{font-weight:700;margin-top:2px}.ed{display:grid;gap:10px;margin-top:10px;background:#eef1fb;border-radius:14px;padding:14px;max-width:460px}.ed label{font-weight:500;font-size:15px}.ed input{display:block;width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:46px;background:#fff;color:var(--ink)}.ed .act{margin:0!important}
 h1{font-size:clamp(28px,6vw,38px);line-height:1.15;font-weight:800}h2{font-size:23px;line-height:1.3}
@@ -122,11 +122,11 @@ async function start(){
 const off=()=>setTimeout(()=>{const s=document.getElementById('splash');s.classList.add('off');setTimeout(()=>s.remove(),500)},700);
 /* ---------- الحالة ---------- */
 const sum=a=>a.reduce((x,y)=>x+y,0);
-const stage=(h,s)=>s.done?3:sum(s.r)<h.tot?0:s.c<h.tot?1:2;
-const label=(h,s)=>s.adm?'تم، واعتمدته الإدارة':s.done?'تم التنفيذ':[sum(s.r)?`اللصق ${sum(s.r)} من ${h.tot}`:'لم يبدأ',`التشيك ${s.c} من ${h.tot}`,`${h.b?'أوراق اللجنة':'أوراق الباب'} ${s.p.filter(Boolean).length} من 3`][stage(h,s)];
+const stage=(h,s)=>s.done?3:sum(s.r)<h.tot?0:2;
+const label=(h,s)=>s.adm?'تم، واعتمدته الإدارة':s.done?'✓ مكتملة':[sum(s.r)?`اللصق ${sum(s.r)} من ${h.tot}`:'لم يبدأ','',`✓ اللصق، والأوراق ${s.p.filter(Boolean).length} من 3`][stage(h,s)];
 const where=(h,i)=>h.b?G[h.rows[i].s[0][1]]:i==0?'عند الشباك':i==h.rows.length-1?'عند الباب':'';
 /* ---------- الشاشات ---------- */
-const steps=(k,h)=>`<ol class="steps">${['لصق الأسماء','التشيك',h.b?'أوراق اللجنة':'أوراق الباب'].map((t,i)=>`<li class="${i<k?'dn':i==k?'on':''}">${t}</li>`).join('')}</ol>`;
+const steps=(k,h)=>`<ol class="steps">${['لصق الأسماء',h.b?'أوراق اللجنة':'أوراق الباب'].map((t,i)=>`<li class="${i<k?'dn':i==k?'on':''}">${t}</li>`).join('')}</ol>`;
 const krkB=(h,s,pick)=>`<p class="mut" style="margin-top:12px">مكان اللجنة في البهو، من اليسار لليمين:</p><div class="five">${[19,20,21,22,23].map(n=>`<span class="${n==h.n?'me':''}">${n}</span>`).join('')}</div>
   <div class="hallb"><div class="wl">الجدار الخلفي</div><div class="cols">${h.rows.map((r,i)=>{const full=s.r[i]>=r.s.length,t=pick?'button':'div';return`<${t} class="col ${full?'full':''}" ${pick?`type="button" data-row="${i}" aria-label="العمود ${ORD[i]}، ${where(h,i)}، ${s.r[i]} من ${r.s.length}"`:''}><span class="pick">${full?'✓':i+1}</span>${r.s.map((x,j)=>`<span class="seat g${x[1]} ${j<s.r[i]?'st':''}"><span>${esc(x[0])}</span><small>${G[x[1]]}</small></span>`).join('')}</${t}>`}).join('')}</div><div class="fr">أنت هنا، ووجوه الطلاب لك</div></div>`;
 const krk=(h,s,pick)=>h.b?krkB(h,s,pick):`<div class="room ${h.bl?'':'mir'}"><div class="win">الشباك</div><div class="brd">السبورة</div><div>${h.rows.map((r,i)=>{
@@ -139,12 +139,11 @@ const b64=u=>btoa(String.fromCharCode(...u)),raw=id=>({...S[id],...pend[id]}).t|
 async function seal(n){if(!n.length)return'';const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},CK,new TextEncoder().encode(JSON.stringify(n))));return b64(new Uint8Array([...iv,...c]))}
 function openNames(){HALLS.forEach(h=>{const c=raw(h.id);if((TN[h.id]?.c||'')===c)return;if(!c){delete TN[h.id];return}const old=TN[h.id]?.n||[];TN[h.id]={c,n:old};
   (async()=>{let n=[];try{const d=Uint8Array.from(atob(c),x=>x.charCodeAt(0));n=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},CK,d.slice(12))));n=Array.isArray(n)?n.map(String).slice(0,3):[]}catch(e){}if(TN[h.id]?.c===c){TN[h.id].n=n;if(n.join()!=old.join())render()}})()})}
-function home(){app.innerHTML=`<h1>اختر لجنتك</h1><div class="halls">${HALLS.map(h=>{const s=get(h),t=tch(h);return`<button type="button" class="hall ${s.done?'d':''}" data-hall="${h.id}"><h2>اللجنة ${h.n}</h2><span class="nm">${h.p}</span><span class="tc">${t.length?t.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="no">لم يُحدد معلم</span>'}</span><span class="cn">${CNT[h.n-1].map((c,i)=>`<b class="g${i}">${c} ${NG[i]}</b>`).join('')}</span><em>${label(h,s)}</em></button>`}).join('')}</div>`}
+function home(){app.innerHTML=`<h1>اختر لجنتك</h1><div class="halls">${HALLS.map(h=>{const s=get(h),t=tch(h);return`<button type="button" class="hall ${s.done?'f':stage(h,s)==2?'d':''}" data-hall="${h.id}"><h2>اللجنة ${h.n}</h2><span class="nm">${h.p}</span><span class="tc">${t.length?t.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="no">لم يُحدد معلم</span>'}</span><span class="cn">${CNT[h.n-1].map((c,i)=>`<b class="g${i}">${c} ${NG[i]}</b>`).join('')}</span><em>${label(h,s)}</em></button>`}).join('')}</div>`}
 function hall(h){const s=get(h),k=stage(h,s);
   const top=`<h1>اللجنة ${h.n}</h1><p>${h.p}، ${h.tot} طالبًا</p>${tch(h).length?`<p class="tl">${tch(h).length>1?'المعلمون':'المعلم'}: ${tch(h).map(esc).join('، ')}</p>`:''}${chips(h)}`;
-  if(k==3){app.innerHTML=top+`<div class="fin"><strong>تم تنفيذ جميع المطلوب</strong><p>${s.adm?'واعتمدت الإدارة القاعة بعد التشيك.':'الأسماء والتشيك وأوراق الباب مكتملة.'}</p></div>${krk(h,s)}`;return}
-  if(k==2){app.innerHTML=top+steps(2,h)+`<h2>${h.b?'ثلاث أوراق للجنة':'ثلاث أوراق على الباب من الخارج'}</h2>${PAPERS.map((p,i)=>`<div class="pap"><div><b>${p[0]}</b><p>${h.b&&!i?'ضعه في المظروف الخارجي للجنة':p[1]}</p></div><button type="button" class="${s.p[i]?'dn':''}" data-pap="${i}">${s.p[i]?'✓ تم':'تم'}</button></div>`).join('')}`;return}
-  if(k==1){app.innerHTML=top+steps(1,h)+`<h2>اكتمل لصق ${h.tot} اسمًا</h2><p>الآن مر على كل طالب بالترتيب وتأكد أن ملصقه في مكانه.</p><button type="button" class="big" data-go="check" style="margin-top:14px">${s.c?'أكمل التشيك':'ابدأ التشيك'}</button>${krk(h,s,s.c==0)}`;return}
+  if(k==3){app.innerHTML=top+`<div class="fin"><strong>تم تنفيذ جميع المطلوب</strong><p>${s.adm?'واعتمدت الإدارة القاعة.':`الأسماء و${h.b?'أوراق اللجنة':'أوراق الباب'} مكتملة.`}</p></div>${krk(h,s)}`;return}
+  if(k==2){app.innerHTML=top+steps(1,h)+`<h2>${h.b?'ثلاث أوراق للجنة':'ثلاث أوراق على الباب من الخارج'}</h2>${PAPERS.map((p,i)=>`<div class="pap"><div><b>${p[0]}</b><p>${h.b&&!i?'ضعه في المظروف الخارجي للجنة':p[1]}</p></div><button type="button" class="${s.p[i]?'dn':''}" data-pap="${i}">${s.p[i]?'✓ تم':'تم'}</button></div>`).join('')}<p class="mut" style="margin-top:18px">اكتمل لصق ${h.tot} اسمًا. لو فيه ملصق يحتاج تعديل، اختر ${U(h)}.</p>${krk(h,s,true)}`;return}
   app.innerHTML=top+steps(0,h)+`<h2>اختر ${U(h)} اللي بتشتغل عليه</h2>${krk(h,s,true)}`}
 function shell(h,k,main,undo){if(document.getElementById('v3')?.dataset.k===k)return;scene?.stop();
   app.innerHTML=`<h2 id="ct"></h2><div id="v3" data-k="${k}"></div><div class="hud"><p class="mut" id="cw"></p><strong id="cn"></strong><p id="cg"></p></div><div class="bar"><i id="cb"></i></div><div class="two"><button type="button" class="ghost" id="cu" ${undo}>السابق</button><button type="button" class="big" id="did" ${main}></button></div><p class="mut" id="nx" style="text-align:center;margin-top:10px"></p>`;
@@ -152,8 +151,8 @@ function shell(h,k,main,undo){if(document.getElementById('v3')?.dataset.k===k)re
 const put=o=>{for(const k in o)document.getElementById(k).textContent=o[k]};
 function stick(h){const s=get(h),r=h.rows[ri],n=s.r[ri],x=r.s[n],m=r.s.length;shell(h,h.id+'s'+ri,'data-stick','data-undo');
   const w=where(h,ri),b=document.getElementById('did');
-  put({ct:`لصق ${U(h)} ${ORD[ri]}${w?'، '+w:''}`,cw:x?`الطاولة ${n+1} من ${m}${n?'':h.b?'، ابدأ من القريب منك إلى الجدار':r.off?'، ابدأ من عند الباب':'، ابدأ من عند السبورة'}`:`${m} من ${m}`,cn:x?x[0]:`اكتمل ${U(h)} ${ORD[ri]}`,cg:x?G[x[1]]:'كل الأسماء ملصقة',did:x?'تم اللصق':sum(s.r)>=h.tot?'انتقل للتشيك':`اختر ${U(h)} التالي`,nx:x?(r.s[n+1]?'التالي: '+r.s[n+1][0]:`هذا آخر طالب في ${U(h)}`):''});
-  b.classList.toggle('ok',!x);document.getElementById('cb').style.width=n/m*100+'%';document.getElementById('cu').style.visibility=n&&!s.c?'visible':'hidden';
+  put({ct:`لصق ${U(h)} ${ORD[ri]}${w?'، '+w:''}`,cw:x?`الطاولة ${n+1} من ${m}${n?'':h.b?'، ابدأ من القريب منك إلى الجدار':r.off?'، ابدأ من عند الباب':'، ابدأ من عند السبورة'}`:`${m} من ${m}`,cn:x?x[0]:`اكتمل ${U(h)} ${ORD[ri]}`,cg:x?G[x[1]]:'كل الأسماء ملصقة',did:x?'تم اللصق':sum(s.r)>=h.tot?h.b?'انتقل لأوراق اللجنة':'انتقل لأوراق الباب':`اختر ${U(h)} التالي`,nx:x?(r.s[n+1]?'التالي: '+r.s[n+1][0]:`هذا آخر طالب في ${U(h)}`):''});
+  b.classList.toggle('ok',!x);document.getElementById('cb').style.width=n/m*100+'%';document.getElementById('cu').style.visibility=n?'visible':'hidden';
   scene.go({cur:x?h.all.findIndex(q=>q.ri==ri&&q.si==n):-1,row:ri,stuck:q=>q.si<s.r[q.ri],ok:()=>false})}
 function check(h,adm){const s=get(h),n=Math.min(adm?s.a:s.c,h.tot-1),x=h.all[n];shell(h,h.id+(adm?'a':'c'),'data-cok','data-cback');
   put({ct:(adm?'تشيك الإدارة: ':'التشيك: ')+'اللجنة '+h.n,cw:`${U(h)} ${ORD[x.ri]}، الطاولة ${x.si+1}، (${n+1} من ${h.tot})`,cn:x.n,cg:G[x.g],did:'في مكانه، تم'});
@@ -162,19 +161,19 @@ function check(h,adm){const s=get(h),n=Math.min(adm?s.a:s.c,h.tot-1),x=h.all[n];
 const tm=t=>new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',hour:'numeric',minute:'2-digit'});
 function admin(){const L=HALLS.filter(h=>h.rows),st=L.map(h=>[h,get(h)]);
   app.innerHTML=`<h1>متابعة الإدارة</h1><div class="sum"><div><b>${st.filter(([,s])=>s.done).length}</b>تم تنفيذها</div><div><b>${st.filter(([h,s])=>!s.done&&sum(s.r)).length}</b>تحت التنفيذ</div><div><b>${st.filter(([,s])=>!sum(s.r)).length}</b>لم تبدأ</div></div>
-  ${st.map(([h,s])=>`<section class="adm ${s.done?'d':''}"><div class="t"><b>اللجنة ${h.n}: ${h.p}</b><span>${label(h,s)}</span></div><p class="mut bf">${brief(h)}</p>${edId==h.id?`<form class="ed" data-ed="${h.id}">${[0,1,2].map(i=>`<label>معلم ${i+1}${i?' (اختياري)':''}<input id="t${i}" list="tls" maxlength="60" autocomplete="off" value="${esc(tch(h)[i]||'')}"></label>`).join('')}<div class="act"><button class="ghost p">حفظ</button><button type="button" class="ghost" data-noed>إلغاء</button></div></form>`:`<div class="act"><button type="button" class="ghost" data-te="${h.id}">${tch(h).length?'المكلف: '+tch(h).map(esc).join('، '):'أضف المعلم المكلف'}</button></div>`}${s.done?`<p class="mut">اكتملت ${tm(s.done)}${s.adm?'، واعتُمدت '+tm(s.adm):''}</p><div class="act"><button type="button" class="ghost p" data-re="${h.id}">${s.a&&!s.adm?'أكمل التشيك':'إعادة التشيك'}</button>${s.adm?'':`<button type="button" class="ghost" data-app="${h.id}">اعتماد بدون تشيك</button>`}</div>`:''}
+  ${st.map(([h,s])=>`<section class="adm ${s.done?'d':''}"><div class="t"><b>اللجنة ${h.n}: ${h.p}</b><span>${label(h,s)}</span></div><p class="mut bf">${brief(h)}</p>${edId==h.id?`<form class="ed" data-ed="${h.id}">${[0,1,2].map(i=>`<label>معلم ${i+1}${i?' (اختياري)':''}<input id="t${i}" list="tls" maxlength="60" autocomplete="off" value="${esc(tch(h)[i]||'')}"></label>`).join('')}<div class="act"><button class="ghost p">حفظ</button><button type="button" class="ghost" data-noed>إلغاء</button></div></form>`:`<div class="act"><button type="button" class="ghost" data-te="${h.id}">${tch(h).length?'المكلف: '+tch(h).map(esc).join('، '):'أضف المعلم المكلف'}</button></div>`}${s.done?`<p class="mut">اكتملت ${tm(s.done)}${s.adm?'، واعتُمدت '+tm(s.adm):''}</p><div class="act"><button type="button" class="ghost p" data-re="${h.id}">${s.a&&!s.adm?'أكمل تشيك الإدارة':'تشيك الإدارة (اختياري)'}</button>${s.adm?'':`<button type="button" class="ghost" data-app="${h.id}">اعتماد</button>`}</div>`:''}
   ${sum(s.r)?askId==h.id?`<div class="ask"><b>يرجع تجهيز القاعة من الصفر، وينمسح كل التقدم.</b><div class="act"><button type="button" class="ghost" data-rst="${h.id}">نعم، ابدأ من جديد</button><button type="button" class="ghost" data-noask>إلغاء</button></div></div>`:`<div class="act"><button type="button" class="ghost" data-ask="${h.id}">إعادة فتح القاعة</button></div>`:''}</section>`).join('')}<datalist id="tls">${[...new Set(HALLS.flatMap(tch))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
 function login(){if(document.getElementById('pw'))return;app.innerHTML=`<h1>دخول الإدارة</h1><p class="mut">أول كلمة مرور تكتبها هنا تصير هي كلمة مرور الإدارة (4 أحرف فأكثر).</p><form id="lf"><label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password"><p id="le" role="alert"></p><button class="big">دخول</button></form>`;
   document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('pw').value,le=document.getElementById('le'),b=e.target.querySelector('button');if(v.length<4){le.textContent='كلمة المرور 4 أحرف فأكثر.';return}
     b.disabled=true;b.textContent='لحظة…';try{const r=await call({action:'check',key:v});if(r.ok){pw=v;mem.set('pw',v);S=r.halls;go('admin');return}le.textContent='كلمة المرور غير صحيحة.'}catch(x){le.textContent='تعذر الاتصال، حاول مرة ثانية.'}b.disabled=false;b.textContent='دخول'}}
 const UP={hall:'home',stick:'hall',check:'hall',acheck:'admin'};
 function render(){if(view=='wait')return;openNames();if(edId&&view=='admin'&&document.querySelector(`[data-ed="${edId}"]`))return;document.body.className=view=='home'?'home':'';HALLS.forEach(h=>h.bl=h.boardLeft);const h=HALLS.find(x=>x.id==hid);
-  if(view=='check'&&stage(h,get(h))!=1)view='hall';
+  if(view=='check')view='hall';
   if(view=='stick'&&get(h).done)view='hall';
   if(!['check','acheck','stick'].includes(view)&&scene){scene.stop();scene=null}
   bk.hidden=!UP[view];
   const f=document.activeElement?.id;
-  ({home,hall:()=>hall(h),stick:()=>stick(h),check:()=>check(h),acheck:()=>check(h,true),admin,login})[view]();
+  ({home,hall:()=>hall(h),stick:()=>stick(h),acheck:()=>check(h,true),admin,login})[view]();
   if(f=='did')document.getElementById('did')?.focus({preventScroll:true})}
 const go=(v,id,back)=>{if(ADMIN&&API&&!pw)v='login';view=v;if(id)hid=id;askId=edId=null;if(!back)history.pushState({v,hid,ri},'');render();scrollTo(0,0)};
 const route=()=>{const v=ADMIN?'admin':'home';history.replaceState({v},'');go(v,null,true)};
@@ -186,8 +185,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
   else if('row'in d){ri=+d.row;go('stick')}
   else if('stick'in d){if(s.r[ri]<h.rows[ri].s.length)save(h,{['s'+ri]:s.r[ri]+1});else go('hall')}
   else if('undo'in d){if(s.r[ri])save(h,{['s'+ri]:s.r[ri]-1})}
-  else if('cok'in d){if(view=='acheck'){const a=s.a+1;if(a>=h.tot){view='admin';save(h,{a:h.tot,adm:Date.now()});scrollTo(0,0)}else save(h,{a})}else{save(h,{c:Math.min(h.tot,s.c+1)});if(view=='hall')scrollTo(0,0)}}
-  else if('cback'in d)save(h,view=='acheck'?{a:Math.max(0,s.a-1)}:{c:Math.max(0,s.c-1)});
+  else if('cok'in d){if(view=='acheck'){const a=s.a+1;if(a>=h.tot){view='admin';save(h,{a:h.tot,adm:Date.now()});scrollTo(0,0)}else save(h,{a})}}
+  else if('cback'in d)save(h,{a:Math.max(0,s.a-1)});
   else if('pap'in d){const p=[...s.p];p[d.pap]=!p[d.pap];const q={['p'+d.pap]:p[d.pap]};if(p.every(Boolean))q.done=Date.now();save(h,q);if(q.done)scrollTo(0,0)}
   else if(d.re){const t=HALLS.find(x=>x.id==d.re),q=get(t);if(q.adm){hid=t.id;save(t,{a:0,adm:0})}go('acheck',d.re)}
   else if(d.app)save(HALLS.find(x=>x.id==d.app),{adm:Date.now()});
