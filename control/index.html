@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دور الكنترول</title>
+<meta property="og:title" content="دور الكنترول"><meta property="og:description" content="احجز دورك لتسليم أوراق الكنترول"><meta property="og:image" content="https://osht71-creator.github.io/andalus-exams/share.png">
+<link rel="icon" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#17296b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap"><link rel="stylesheet" href="style.css">
+<style>
+.names{margin-top:14px;overflow:hidden}.names button{display:block;width:100%;text-align:start;padding:14px 18px 12px;border-bottom:1px solid #17296b1f;font-weight:700;font-size:18px}.names button:last-of-type{border:0}.names button:active{background:#17296b1a}.names p{padding:14px 18px}
+#s{font-size:20px;min-height:60px;padding:14px 18px;border-radius:22px}
+.who{padding:22px 18px;margin:16px 0;display:grid;gap:4px}.who b{font-size:25px;line-height:1.3;color:var(--navy)}
+.tk{padding:22px 20px;text-align:center;position:relative}
+.tk .nm{font-size:19px;font-weight:700}.tk .num{color:var(--navy);font-size:clamp(110px,36vw,170px);line-height:1;font-weight:800;padding-top:.1em;font-variant-numeric:tabular-nums}
+.tk .lb{font-size:22px;font-weight:700}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:16px 0 4px}.dots i{width:16px;height:16px;border-radius:50%;background:#17296b40}.dots .in{background:var(--ok)}.dots .me{background:var(--sun);width:26px;height:16px;border-radius:8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;border-top:2px dashed #17296b40;padding-top:14px}.facts span{font-size:15px;color:var(--mut)}.facts b{color:var(--navy);display:block;font-size:20px;line-height:1.3}
+.snd{margin-top:14px;border-radius:22px;padding:14px 18px;border:1px solid #ffffffd9;background:#d3f3e5d9;color:#0a4c36}.snd.off{background:#fff1d6e6;color:#5d3a00}.snd button{text-decoration:underline;font-weight:700;text-underline-offset:4px}
+.snd .big{background:var(--red);text-decoration:none;margin-top:10px}
+.two{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.two button{flex:1}
+#call{position:fixed;inset:0;z-index:5;background:var(--red);color:#fff;display:grid;align-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;overflow:auto}
+#call svg{width:120px;height:120px;animation:sh .5s infinite alternate ease-in-out;transform-origin:50% 10%}@keyframes sh{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}#call.q svg{animation:none}
+#call h1{color:#fff;font-size:clamp(44px,14vw,72px)}#call p{font-size:21px}#call .big{background:#fff;color:var(--red);max-width:420px;margin-top:12px}
+.end{text-align:center;padding:26px 18px}.end svg{width:110px;height:110px;color:var(--ok)}.end .big{margin-top:22px}
+</style></head><body><div id="bg"></div><div id="splash"><img src="../logo.png" alt="مدارس الأندلس الأهلية"></div>
+<header><div><img alt="مدارس الأندلس الأهلية" src="../logo.png"><p><b>دور الكنترول</b><span>الفصل الدراسي الأول 1448 هـ</span></p></div></header>
+<div id="net" role="status" hidden></div>
+<main id="app"><p class="mut">جاري التحميل…</p></main>
+<div id="call" role="alertdialog" aria-label="حان دورك" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 10.500V15L4 17.500V18.500H20V17.500L18.500 15V10.500a6.500 6.500 0 0 0-5-6.300V3.500A1.500 1.500 0 0 0 12 2zM9.500 20a2.500 2.500 0 0 0 5 0z"/></svg><h1>دورك الآن</h1><p id="cnm"></p><p>تفضّل للكنترول لتسليم الأوراق</p><button class="big" id="ack" type="button">أنا جاي، أوقف الصوت</button></div>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i),app=$('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mem={get(k){try{return JSON.parse(localStorage.getItem('ctl_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('ctl_'+k,JSON.stringify(v))}catch(e){}}};
+const hm=t=>new Date(t).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'});
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let K=(location.hash.match(/k=([\w-]+)/)||[])[1];if(K)mem.set('k',K);else K=mem.get('k');
+let tok=mem.get('tok');if(!tok){tok=uid();mem.set('tok',tok)}
+let names=[],name=mem.get('name')||'',tk=mem.get('tk'),st=null,view='',timer,busy=false,rung=0,warned=false,seq=0;
+
+/* الصوت: ملف هادئ شغّال طول الانتظار يبقي الصفحة حيّة، ويتبدّل للرنين عند النداء */
+function wav(sec,f){const r=11025,n=sec*r|0,b=new DataView(new ArrayBuffer(44+n*2)),s=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+ s(0,'RIFF');b.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,r,true);b.setUint32(28,r*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)b.setInt16(44+i*2,f(i/r)*32000,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const S=(t,h)=>Math.sin(2*Math.PI*h*t),quiet=wav(4,t=>S(t,40)*.0006),
+ ring=wav(3,t=>{const p=t%1.5;if(p>1)return 0;const h=(p*8|0)%2?1175:880;return (S(p,h)*.6+S(p,h*2)*.3)*Math.min(1,(1-p)*20,p*50)}),
+ ding=wav(1.6,t=>(S(t,1047)*.6+S(t,1568)*.3)*Math.exp(-t*3)*Math.min(1,t*200));
+const au=new Audio();au.loop=true;let armed=false,mode='';
+async function play(m){mode=m;au.src=m=='ring'?ring:m=='ding'?ding:quiet;au.loop=m!='ding';try{await au.play();armed=true}catch(e){if(e.name!='AbortError')armed=false}snd()}
+au.onended=()=>{if(mode=='ding'&&tk)play('quiet')};au.onpause=()=>{if(!au.ended&&mode=='quiet'&&tk)setTimeout(()=>{if(au.paused){armed=false;snd()}},400)};
+function hush(){mode='';au.pause();armed=false}
+let lock;async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+let sw;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>sw=r).catch(()=>{});
+function note(t,b){try{if(sw&&Notification.permission=='granted')sw.showNotification(t,{body:b,tag:'ctl',renotify:true,requireInteraction:true,icon:'../icon.png',vibrate:[500,200,500,200,500]})}catch(e){}}
+function arm(m='quiet'){play(m);awake();try{if(Notification.permission=='default')Notification.requestPermission()}catch(e){}}
+function snd(){const e=$('snd');if(!e)return;const c=armed?'snd':'snd off';if(e.className==c&&e.innerHTML)return;e.className=c;
+ e.innerHTML=armed?'<b>صوت النداء شغّال.</b> خلّ الصفحة مفتوحة وارفع صوت الجوال. <button type="button" data-a="test">جرّب الصوت</button>':'<b>صوت النداء متوقف.</b> فعّله عشان يرن جوالك إذا جاء دورك.<button type="button" class="big" data-a="arm">فعّل صوت النداء</button>'}
+
+async function req(body,q=''){const c=new AbortController,t=setTimeout(()=>c.abort(),25000);
+ try{const r=await fetch(body?API:API+'?k='+encodeURIComponent(K)+q+'&_='+Date.now(),body?{method:'POST',body:JSON.stringify({k:K,...body}),signal:c.signal}:{signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+const net=m=>{$('net').hidden=!m;$('net').textContent=m||''};
+const ERR={link:'الرابط غير صحيح. اطلب رابط الدور من الكنترول.',closed:'الحجز مقفل الآن. جرّب لاحقًا أو راجع الكنترول.',name:'اسمك تغيّر في القائمة. اختره مرة ثانية.',owner:'الحجز من جهاز ثاني، فالإلغاء من الجهاز نفسه أو من الكنترول.'};
+
+function pick(){view='pick';app.innerHTML=`<h1>اختر اسمك</h1><p class="mut" style="margin:4px 0 14px">بعدها تحجز دورك بضغطة وحدة.</p>${names.length?'<input id="s" type="search" placeholder="ابحث باسمك" aria-label="ابحث باسمك" autocomplete="off"><div class="names glass" id="l"></div>':'<p>ما انضافت أسماء المعلمين بعد. راجع الكنترول.</p>'}`;
+ if(names.length){$('s').oninput=list;list()}}
+const nrm=s=>s.replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+function list(){const w=nrm($('s').value.trim()).split(/\s+/),m=names.filter(n=>w.every(x=>nrm(n).includes(x)));$('l').innerHTML=m.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')||'<p class="mut">ما لقينا هذا الاسم. راجع الكنترول لإضافته.</p>'}
+const ppl=n=>n==0?'ما فيه أحد في الدور الآن':n==1?'في الدور الآن معلم واحد':n==2?'في الدور الآن معلمان':n<11?`في الدور الآن ${n} معلمين`:`في الدور الآن ${n} معلمًا`;
+function confirm(){view='confirm';app.innerHTML=`<h1>احجز دورك</h1><div class="who glass"><span class="mut">الاسم</span><b>${esc(name)}</b><span id="cnt"></span></div><button class="big" type="button" data-a="join" id="jb">حجز تسليم أوراق كنترول</button><div class="two"><button class="ghost" type="button" data-a="change">تغيير الاسم</button></div>`;upd()}
+function upd(){if(view!='confirm'||!st)return;$('cnt').textContent=ppl(st.total);const b=$('jb');if(!busy){b.disabled=!st.open;b.textContent=st.open?'حجز تسليم أوراق كنترول':'الحجز مقفل الآن'}}
+function ticket(){const m=st.me;if(view!='ticket'){view='ticket';app.innerHTML=`<div class="tk glass"><p class="nm" id="tn"></p><p class="num" id="ta"></p><p class="lb" id="tl"></p><div class="dots" id="td" aria-hidden="true"></div><div class="facts"><span>رقمك<b id="t1"></b></span><span>وقت الحجز<b id="t2"></b></span><span>دورك تقريبًا<b id="t3"></b></span></div></div><div id="snd" role="status"></div><div class="two">${tk.mine?'<button class="ghost red" type="button" data-a="cancel" id="cx">إلغاء الحجز</button>':''}</div>`;snd()}
+ $('tn').textContent=m.nm;$('ta').textContent=m.a;$('tl').textContent=m.a==0?'أنت التالي، استعد':m.a==1?'قدامك واحد، استعد':m.a==2?'قدامك اثنان':m.a<11?'قدامك معلمين':'قدامك معلمًا';
+ const ins=st.inside.length;$('td').innerHTML=Array.from({length:Math.min(m.a,24)},(_,i)=>`<i class="${i<ins?'in':''}"></i>`).join('')+'<i class="me"></i>';
+ $('t1').textContent=m.n;$('t2').textContent=hm(m.t);$('t3').textContent=m.a==0?'الآن':hm(m.eta)}
+function done(){const d=st.me.s=='d';view='done';app.innerHTML=`<div class="end glass">${d?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-7"/></svg><h1>تم التسليم</h1><p>${esc(st.me.nm)}، الساعة ${hm(st.me.dt)}. شكرًا لك.</p>`:`<h1>حجزك انتهى</h1><p>ما عاد لك دور محجوز. تقدر تحجز من جديد.</p>`}<button class="big" type="button" data-a="home">${d?'حجز جديد':'احجز من جديد'}</button></div>`}
+function apply(r){st=r;net('');if(!tk){upd();return}
+ const m=r.me;if(!m)return;
+ if(m.s=='c'){ticket();$('cnm').textContent=m.nm;const c=$('call');
+  if(m.c!=rung&&!m.ack){rung=m.c;c.hidden=false;c.className='';$('ack').hidden=false;play('ring');try{navigator.vibrate&&navigator.vibrate([600,200,600,200,600,200,1200])}catch(e){}note('دورك الآن','تفضّل للكنترول لتسليم الأوراق')}
+  else if(m.ack&&c.hidden){rung=m.c;c.hidden=false;c.className='q';$('ack').hidden=true}return}
+ $('call').hidden=true;if(mode=='ring')play('quiet');
+ if(m.s=='w'){rung=0;ticket();if(m.a>1)warned=false;else if(!warned){warned=true;if(armed)play('ding');note(m.a?'قدامك واحد':'أنت التالي','استعد وتوجّه للكنترول')}return}
+ tk=null;mem.set('tk',null);hush();done()}
+async function poll(){clearTimeout(timer);const n=++seq;if(!busy)try{const r=await req(null,tk?'&id='+tk.id:'');if(n!=seq||busy)return;if(r.ok)apply(r);else net(ERR[r.error]||'')}catch(e){if(n==seq)net('الاتصال ضعيف، نحاول مرة ثانية…')}
+ if(n==seq)timer=setTimeout(poll,tk?(st&&st.me&&st.me.a>3?9000:4000):15000)}
+async function act(body,b){if(busy)return;busy=true;seq++;const t=b&&b.textContent;if(b){b.disabled=true;b.textContent='لحظة…'}
+ try{const r=await req(body);if(!r.ok){net(ERR[r.error]||'صار خطأ، جرّب مرة ثانية.');return null}net('');return r}catch(e){net('ما وصل الطلب. تأكد من الاتصال وجرّب مرة ثانية.');return null}
+ finally{busy=false;if(b&&b.isConnected){b.disabled=false;b.textContent=t}clearTimeout(timer);timer=setTimeout(poll,1500)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.n){name=b.dataset.n;mem.set('name',name);net('');confirm();scrollTo(0,0);return}
+ const a=b.dataset.a;
+ if(a=='join'){arm();const r=await act({action:'join',name,tok},b);if(r){tk={id:r.id,mine:r.mine};mem.set('tk',tk);warned=r.me.a<=1;rung=0;apply(r);scrollTo(0,0)}else hush()}
+ if(a=='change'){name='';pick()}
+ if(a=='arm')arm(st&&st.me&&st.me.s=='c'?'ring':'ding');
+ if(a=='test')play('ding');
+ if(a=='home')name&&names.includes(name)?confirm():pick();
+ if(a=='cancel'){if(b.dataset.y){const r=await act({action:'cancel',id:tk.id,tok},b);if(r)apply(r)}else{b.dataset.y=1;b.textContent='اضغط مرة ثانية لتأكيد الإلغاء';setTimeout(()=>{if(b.isConnected&&!busy){delete b.dataset.y;b.textContent='إلغاء الحجز'}},4000)}}
+ if(b.id=='ack'){play('quiet');$('call').className='q';b.hidden=true;try{navigator.vibrate(0)}catch(e){}for(let i=0;i<3&&tk;i++)if(await act({action:'ack',id:tk.id}))break}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(tk){awake();if(mode=='quiet'&&au.paused)play('quiet')}poll()}});
+async function boot(){if(!API){app.innerHTML='<p>الصفحة قيد التجهيز.</p>';return}if(!K){app.innerHTML='<h1>الرابط ناقص</h1><p>افتح الرابط كاملًا كما وصلك من الكنترول.</p>';return}
+ try{const r=await req(null,'&names=1'+(tk?'&id='+tk.id:''));if(!r.ok){app.innerHTML='<h1>الرابط غير صحيح</h1><p>اطلب رابط الدور من الكنترول.</p>';return}
+  names=r.names;st=r;if(tk&&r.me.s=='x'){tk=null;mem.set('tk',null)}
+  if(tk)apply(r);else name&&names.includes(name)?confirm():pick();timer=setTimeout(poll,4000)}
+ catch(e){net('الاتصال ضعيف، نحاول مرة ثانية…');setTimeout(boot,4000)}}
+boot();
+}</script></body></html>
